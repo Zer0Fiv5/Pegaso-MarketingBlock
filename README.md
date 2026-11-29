@@ -1,6 +1,6 @@
 # Pegaso Marketing Block
 
-Userscript for UniPegaso and Multiversity pages that hides selected marketing interface elements, closes known popups, removes the cookie banner, and hides the **"Per Te"** section.
+Userscript for UniPegaso and Multiversity pages that hides selected marketing interface elements, closes known popups, removes the cookie banner, hides the **"Per Te"** section, and makes `exam-online` result cards more descriptive.
 
 ## What it does
 
@@ -15,6 +15,7 @@ Main features:
 - Cleans upsell cards in the course tabs
 - Can hide the **COMUNICAZIONE IMPORTANTE** block on `exam-online`
 - Can hide the **Registrazione dell'ambiente** popup on `exam-online`
+- Can recolor and enrich `exam-online` exam cards with clearer status messaging
 - Adds an **Appelli** sidebar entry with visible text next to the icon
 - Re-runs cleanup automatically when the page updates dynamically
 - Works on both `*.unipegaso.it` and `*.multiversity.click`
@@ -32,6 +33,7 @@ Available toggles:
 - `disableUpsellCourseBanners`: clean upsell cards in the course tabs
 - `hideImportantCommunication`: hide the **COMUNICAZIONE IMPORTANTE** block on `exam-online` (`false` by default)
 - `hideEnvironmentRegistrationPopup`: hide the **Registrazione dell'ambiente** popup on `exam-online` (`false` by default)
+- `enhanceExamResultCards`: enrich `exam-online` result cards with colors and descriptive status text (`true` by default)
 
 ## Supported pages
 
@@ -94,6 +96,15 @@ The script detects upsell cards in the course tabs and cleans their inner conten
 
 The script can also hide the **COMUNICAZIONE IMPORTANTE** block and the **Registrazione dell'ambiente** popup on the `exam-online` page. Both options are available as `false` by default in the `CONFIG` block.
 
+### Richer exam result states
+
+On the `exam-online` page, the script can read the same results endpoint already used by the platform and use it to:
+
+- recolor the vote badge based on the real state
+- replace generic labels with clearer state text
+- add a short status summary below **Mostra dettagli**
+- add a dedicated status box inside the expanded details panel
+
 ### Left sidebar shortcut
 
 The script adds an **Appelli** sidebar entry to the left sidebar, pointing to `/appelli`, with visible text next to the icon.
@@ -126,9 +137,9 @@ Once installed, it runs automatically on matching pages.
 
 ## Notes
 
-This script is intentionally focused on UI cleanup only.
+This script is intentionally focused on UI cleanup and clearer UI presentation.
 
-It does not modify lesson progress, account data, or platform logic beyond closing or hiding selected visual elements.
+It does not modify lesson progress, account data, or server-side platform logic beyond closing or hiding selected visual elements and enriching how exam cards are presented.
 
 ## Limitations
 

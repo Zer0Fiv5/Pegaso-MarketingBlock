@@ -1,6 +1,6 @@
 # Pegaso Marketing Block
 
-Userscript per le pagine UniPegaso e Multiversity che nasconde elementi selezionati dell’interfaccia marketing, chiude popup noti, rimuove il banner cookie e nasconde la sezione **"Per Te"**.
+Userscript per le pagine UniPegaso e Multiversity che nasconde elementi selezionati dell’interfaccia marketing, chiude popup noti, rimuove il banner cookie, nasconde la sezione **"Per Te"** e rende più descrittive le card esame in `exam-online`.
 
 ## Cosa fa
 
@@ -15,6 +15,7 @@ Funzionalità principali:
 - Pulisce le card upsell nelle schede dei corsi
 - Può nascondere il blocco **COMUNICAZIONE IMPORTANTE** in `exam-online`
 - Può nascondere il popup **Registrazione dell'ambiente** in `exam-online`
+- Può colorare e arricchire le card esame di `exam-online` con stato più descrittivo e dettaglio aggiuntivo
 - Aggiunge la voce **Appelli** nella sidebar sinistra con testo visibile accanto all'icona
 - Esegue nuovamente la pulizia quando la pagina viene aggiornata dinamicamente
 - Funziona sia su `*.unipegaso.it` sia su `*.multiversity.click`
@@ -32,6 +33,7 @@ Toggle disponibili:
 - `disableUpsellCourseBanners`: pulisce le card upsell nelle schede dei corsi
 - `hideImportantCommunication`: nasconde il blocco **COMUNICAZIONE IMPORTANTE** in `exam-online` (`false` di default)
 - `hideEnvironmentRegistrationPopup`: nasconde il popup **Registrazione dell'ambiente** in `exam-online` (`false` di default)
+- `enhanceExamResultCards`: arricchisce le card esame di `exam-online` con colori e stato descrittivo (`true` di default)
 
 ## Pagine supportate
 
@@ -94,6 +96,15 @@ Lo script rileva le card upsell nelle schede dei corsi e ne pulisce il contenuto
 
 Lo script può anche nascondere il blocco **COMUNICAZIONE IMPORTANTE** e il popup **Registrazione dell'ambiente** nella pagina `exam-online`. Entrambe le opzioni sono disponibili nel blocco `CONFIG` e sono impostate a `false` di default.
 
+### Stati esame più descrittivi
+
+Nella pagina `exam-online`, lo script può leggere l’endpoint dei risultati già usato dalla piattaforma e usare quei dati per:
+
+- cambiare colore al badge del voto in base allo stato reale
+- sostituire l’etichetta generica con una più parlante
+- aggiungere un riepilogo stato sotto **Mostra dettagli**
+- aggiungere un riquadro stato anche dentro il pannello dettagli
+
 ### Collegamento nella sidebar
 
 Lo script aggiunge una voce **Appelli** nella sidebar sinistra, puntando a `/appelli`, con testo visibile accanto all'icona.
@@ -126,9 +137,9 @@ Una volta installato, viene eseguito automaticamente sulle pagine corrispondenti
 
 ## Note
 
-Questo script è intenzionalmente focalizzato solo sulla pulizia dell’interfaccia.
+Questo script è intenzionalmente focalizzato sulla pulizia e sul miglioramento descrittivo dell’interfaccia.
 
-Non modifica l’avanzamento delle lezioni, i dati dell’account o la logica della piattaforma, oltre alla chiusura o al nascondimento di elementi visivi selezionati.
+Non modifica l’avanzamento delle lezioni, i dati dell’account o la logica server-side della piattaforma, oltre alla chiusura o al nascondimento di elementi visivi selezionati e all’arricchimento della presentazione delle card esame.
 
 ## Limitazioni
 
