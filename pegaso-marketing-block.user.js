@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Pegaso - Marketing Block
 // @namespace    https://lms.pegaso.multiversity.click/
-// @version      1.6.1
+// @version      1.7.2
 // @description  Hides marketing UI elements, closes known popups, removes the cookie banner, hides the "Per Te" section, cleans upsell course cards, and enriches exam-online result cards on UniPegaso / Multiversity pages.
 // @author       Zer0Fiv5
 // @license      MIT
@@ -35,13 +35,18 @@
     hideImportantCommunication: false,
     // Hide the "Registrazione dell'ambiente" popup on exam-online.
     hideEnvironmentRegistrationPopup: false,
+    // Hide social media links in the bottom footer.
+    hideFooterSocialLinks: true,
+    // Add Ticket button next to Help in the top header.
+    addHeaderTicketButton: true,
+    // Add Contatti phone icon next to Help in the top header.
+    addHeaderContattiButton: true,
     // Add richer statuses and colors to exam result cards on exam-online.
     enhanceExamResultCards: true,
   };
 
-  const APPELLI_ICON_URL = "https://lms.pegaso.multiversity.click/assets/calendar-filled-f49c23bb.svg";
-  const APPELLI_LINK_CLASS = "pegaso-appelli-sidebar-link";
-  const APPELLI_LABEL_CLASS = "pegaso-appelli-sidebar-label";
+  const HEADER_TICKET_ATTR = "data-pegaso-header-ticket";
+  const HEADER_CONTATTI_ATTR = "data-pegaso-header-contatti";
   const EXAM_RESULTS_ENDPOINT = "/student/exam-online/exams-list-done";
   const EXAM_RESULTS_ABSOLUTE_URL = `https://lms-api.prod.pegaso.multiversity.click${EXAM_RESULTS_ENDPOINT}`;
   const LOG_PREFIX = "[Pegaso-MarketingBlock]";
@@ -223,26 +228,8 @@
         display: none !important;
       }
 
-      .${APPELLI_LINK_CLASS} {
-        display: flex !important;
-        align-items: center !important;
-        gap: 0.75rem !important;
-        min-height: 1.75rem !important;
-        height: auto !important;
-        line-height: 1.2 !important;
-      }
-
-      .${APPELLI_LINK_CLASS} img {
-        flex: 0 0 auto;
-      }
-
-      .${APPELLI_LABEL_CLASS} {
-        display: inline-block !important;
-        font-size: 0.95rem;
-        font-weight: 500;
-        letter-spacing: 0.01em;
-        line-height: 1.2;
-        white-space: nowrap;
+      nav.w-24 a[data-pegaso-appelli-link="1"] > span {
+        display: none;
       }
 
       .${EXAM_BADGE_CLASS} {
@@ -549,6 +536,17 @@
       if (modal && !modal.classList.contains("invisible")) {
         button.click();
       }
+    }
+  }
+
+  // Nasconde icone/link social nel footer
+  function hideFooterSocialLinks() {
+    const icons = document.querySelectorAll(
+      'img[src*="/assets/facebook-"], img[src*="/assets/linkedin-"], img[src*="/assets/twitter-"], img[src*="/assets/youtube-"], img[src*="/assets/instagram-"]'
+    );
+
+    for (const icon of icons) {
+      hideElement(icon);
     }
   }
 
@@ -911,50 +909,116 @@
     });
   }
 
-  // Aggiunge il collegamento "Appelli" nel menu laterale sinistro
+  // Aggiunge il collegamento "Appelli" nel menu laterale sinistro con stesso comportamento/stile nativo
   function addAppelliSidebarLink() {
     const sidebar = document.getElementById("scrollableDiv");
-    if (
-      !sidebar ||
-      sidebar.querySelector('a[href="/appelli"]') ||
-      sidebar.querySelector('[data-pegaso-appelli-link="1"]')
-    ) {
-      return;
+    if (!sidebar) return;
+
+    let link =
+      sidebar.querySelector('[data-pegaso-appelli-link="1"]') ||
+      sidebar.querySelector('a[href="/appelli"]');
+
+    if (!link) {
+      const referenceLink =
+        sidebar.querySelector('a[href="/exam-online"]') ||
+        sidebar.querySelector('a[href="/video-conference"]') ||
+        sidebar.querySelector("a");
+
+      if (!referenceLink) return;
+
+      link = document.createElement("a");
+      link.href = "/appelli";
+      link.className = "flex items-center nav-item px-9 mb-6 h-7 hover:text-platform-primary";
+      link.dataset.pegasoAppelliLink = "1";
+      link.title = "Appelli";
+      link.setAttribute("aria-label", "Appelli");
+
+      const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      icon.setAttribute("class", "h-5 w-5 shrink-0");
+      icon.setAttribute("viewBox", "0 0 24 24");
+      icon.setAttribute("fill", "none");
+      icon.setAttribute("stroke", "currentColor");
+      icon.setAttribute("stroke-width", "1.7");
+      icon.setAttribute("stroke-linecap", "round");
+      icon.setAttribute("stroke-linejoin", "round");
+      icon.setAttribute("aria-hidden", "true");
+      icon.innerHTML =
+        '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>';
+
+      const label = document.createElement("span");
+      label.className = "block font-medium flex-1 truncate ml-4";
+      label.textContent = "Appelli";
+
+      link.appendChild(icon);
+      link.appendChild(label);
+      referenceLink.insertAdjacentElement("afterend", link);
     }
 
-    const referenceLink =
-      sidebar.querySelector('a[href="/exam-online"]') ||
-      sidebar.querySelector('a[href="/video-conference"]') ||
-      sidebar.querySelector("a");
-
-    if (!referenceLink) return;
-
-    const link = document.createElement("a");
-    link.href = "/appelli";
-    link.className = `flex items-center nav-item px-9 mb-6 hover:text-platform-primary ${APPELLI_LINK_CLASS}`;
-    link.dataset.pegasoAppelliLink = "1";
-    link.title = "Appelli";
-    link.setAttribute("aria-label", "Appelli");
-
-    const icon = document.createElement("img");
-    icon.className = "h-5";
-    icon.src = APPELLI_ICON_URL;
-    icon.alt = "";
-    icon.setAttribute("aria-hidden", "true");
-
-    const label = document.createElement("span");
-    label.className = APPELLI_LABEL_CLASS;
-    label.textContent = "Appelli";
-
-    link.appendChild(icon);
-    link.appendChild(label);
-
-    if (window.location.pathname === "/appelli") {
-      link.classList.add("nav-item-filled");
+    const isActive = window.location.pathname === "/appelli" || window.location.pathname.startsWith("/appelli/");
+    link.classList.toggle("nav-item-filled", isActive);
+    link.classList.toggle("text-platform-primary", isActive);
+    if (isActive) {
       link.setAttribute("aria-current", "page");
+    } else {
+      link.removeAttribute("aria-current");
+    }
+  }
+
+  function createHeaderIconLink(href, attrName, title, svgMarkup, labelText) {
+    const link = document.createElement("a");
+    link.href = href;
+    link.setAttribute(attrName, "1");
+    link.title = title;
+    link.setAttribute("aria-label", title);
+
+    const wrapper = document.createElement("div");
+    wrapper.className = labelText ? "flex gap-2 ml-4 items-center" : "flex ml-4 items-center";
+    wrapper.innerHTML = svgMarkup;
+
+    if (labelText) {
+      const text = document.createElement("div");
+      text.className = "font-medium";
+      text.textContent = labelText;
+      wrapper.appendChild(text);
     }
 
-    referenceLink.insertAdjacentElement("afterend", link);
+    link.appendChild(wrapper);
+    return link;
+  }
+
+  // Aggiunge i pulsanti Ticket e Contatti di fianco a Help nella topbar
+  function addHeaderSupportButtons() {
+    const helpLink = document.querySelector('a[href="/help"]');
+    if (!helpLink || !helpLink.parentElement) return;
+
+    const container = helpLink.parentElement;
+    let anchor = helpLink;
+
+    if (CONFIG.addHeaderTicketButton) {
+      let ticketLink = container.querySelector(`[${HEADER_TICKET_ATTR}="1"]`);
+      if (!ticketLink) {
+        ticketLink = createHeaderIconLink(
+          "/ticket",
+          HEADER_TICKET_ATTR,
+          "Ticketing",
+          '<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1.5a1.5 1.5 0 0 0 0 3V15a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1.5a1.5 1.5 0 0 0 0-3V9Z"/><path d="M9 7v10" stroke-dasharray="2 2"/></svg>',
+          "Ticket"
+        );
+        anchor.insertAdjacentElement("afterend", ticketLink);
+      }
+      anchor = ticketLink;
+    }
+
+    if (CONFIG.addHeaderContattiButton && !container.querySelector(`[${HEADER_CONTATTI_ATTR}="1"]`)) {
+      const contattiLink = createHeaderIconLink(
+        "/contatti",
+        HEADER_CONTATTI_ATTR,
+        "Contatti",
+        '<svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>',
+        ""
+      );
+      anchor.insertAdjacentElement("afterend", contattiLink);
+    }
   }
 
   const UPSELL_TEXT_PATTERNS = [
@@ -1110,7 +1174,9 @@
     if (CONFIG.disableUpsellCourseBanners) disableUpsellCourseBanners();
     if (CONFIG.hideImportantCommunication) hideImportantCommunication();
     if (CONFIG.hideEnvironmentRegistrationPopup) hideEnvironmentRegistrationPopup();
+    if (CONFIG.hideFooterSocialLinks) hideFooterSocialLinks();
     addAppelliSidebarLink();
+    if (CONFIG.addHeaderTicketButton || CONFIG.addHeaderContattiButton) addHeaderSupportButtons();
 
     if (CONFIG.enhanceExamResultCards) {
       installExamResultObservers();
